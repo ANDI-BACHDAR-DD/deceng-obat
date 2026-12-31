@@ -189,7 +189,7 @@ function Desk({ today }: { today: Today }) {
           <section className={cn(state.kind === "done" && "border-t pt-6")}>
             <h2 className="text-lg font-semibold tracking-[-0.02em]">{state.kind === "done" ? "Coba contoh lain" : "Coba dengan contoh"}</h2>
             <p className="mt-1 text-note text-muted">Etiket karangan, sekali ketuk.</p>
-            <ul className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4 lansia:max-sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4 lansia:max-xl:grid-cols-2">
               {SAMPLES.map((sample) => (
                 <li key={sample.id}>
                   <button type="button" disabled={scanning} onClick={() => void readSample(sample)} className="group block w-full space-y-2 text-left disabled:opacity-50">

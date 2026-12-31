@@ -170,3 +170,7 @@ describe("searching for a medicine", () => {
     expect(findings).toHaveLength(1);
   });
 });
+
+it("knows the ingredients of an antacid in both spellings", () => {
+  for (const ingredient of ["Aluminum Hydroxide + Magnesium Hydroxide", "Aluminium hidroksida + Magnesium hidroksida"]) expect(review([asked("Ciprofloxacin"), asked("Obat maag", ingredient)]).findings.length, ingredient).toBeGreaterThan(0);
+});

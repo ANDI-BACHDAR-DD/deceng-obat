@@ -2,7 +2,7 @@ import { isAntibiotic } from "@/lib/care/stock";
 import type { DosageForm, MealTiming, Slot, Unit } from "@/lib/care/types";
 import { formatAmount, MEAL_NAMES } from "@/lib/care/words";
 import { BRANDS, substanceName, substancesIn } from "@/lib/drugs/substances";
-import type { LabelMedicine, LabelReading } from "./shape";
+import { saysAsNeeded, type LabelMedicine, type LabelReading } from "./shape";
 
 /**
  * Reads the text of an Indonesian pharmacy label without a network: "3 x sehari 1 kapsul sesudah makan" as well as the Latin of a
@@ -63,7 +63,7 @@ function slotsIn(text: string): Slot[] {
 }
 
 function mealIn(text: string): MealTiming | null {
-  if (/\b(?:p\.?\s?r\.?\s?n\.?|b\.?p\.?)(?![\p{L}])|\b(?:bila|jika|kalau|saat|selama)\s+(?:perlu|demam|panas|nyeri|sakit|pusing|mual|batuk|sesak|gatal)/iu.test(text)) return "PRN_AS_NEEDED";
+  if (saysAsNeeded(text)) return "PRN_AS_NEEDED";
   if (/\ba\.?\s?c\.?(?![\p{L}])|\bsebelum\s+(?:makan|sarapan)|perut kosong/iu.test(text)) return "BEFORE_MEAL";
   if (/\bd\.?\s?c\.?(?![\p{L}])|\b(?:bersama|saat|sewaktu|dengan)\s+(?:makan|suapan)/iu.test(text)) return "WITH_MEAL";
   if (/\bp\.?\s?c\.?(?![\p{L}])|\b(?:sesudah|setelah|habis)\s+makan/iu.test(text)) return "AFTER_MEAL";
@@ -138,6 +138,7 @@ function readOne(text: string): LabelMedicine | null {
     frequency_per_day: times !== null && times >= 1 && times <= 12 ? times : null,
     slots: slotsIn(text),
     meal_timing: meal,
+    only_as_needed: meal === "PRN_AS_NEEDED",
     min_gap_hours: gap ? Number(gap[1] ?? gap[2]) : null,
     is_antibiotic: antibiotic,
     total_quantity: quantity && Number.isFinite(quantity) ? quantity : null,

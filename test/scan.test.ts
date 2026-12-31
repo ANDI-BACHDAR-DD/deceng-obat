@@ -63,5 +63,16 @@ describe("a draft", () => {
     expect(toDraft({ ...label, frequency_per_day: 5 }).doubts).toContain("slots");
     expect(toDraft({ ...label, dosage_form: "TABLET", dose_unit: "ml", dose_amount: 5 })).toMatchObject({ draft: { unit: "tablet", dose_amount: undefined } });
   });
+  it("never plans a medicine that is only taken as needed, whatever else the reading says", () => {
+    // Gemini once read "S 3 dd 1 tab pc prn nyeri" as three times a day after meals.
+    const wrong = { ...label, only_as_needed: false, meal_timing: "AFTER_MEAL" as const, frequency_per_day: 3 };
+    for (const said of ["S 3 dd 1 tab pc prn nyeri, tiap 8 jam", "Minum 1 tablet bila nyeri.", "Jika perlu, 1 tablet."]) expect(toDraft({ ...wrong, plain_indonesian_instructions: said }).draft, said).toMatchObject({ meal_timing: "PRN_AS_NEEDED", slots: [] });
+    expect(toDraft({ ...wrong, only_as_needed: true }).draft).toMatchObject({ meal_timing: "PRN_AS_NEEDED", slots: [] });
+    expect(toDraft({ ...wrong, plain_indonesian_instructions: "Minum 1 kapsul, 3 kali sehari sesudah makan." }).draft).toMatchObject({ meal_timing: "AFTER_MEAL", slots: ["MORNING", "NOON", "EVENING"] });
+  });
+  it("calms down capitals", () => {
+    expect(toDraft({ ...label, brand_name: "SANMOL SIRUP" }).draft.brand_name).toBe("Sanmol Sirup");
+    expect(toDraft({ ...label, brand_name: "CTM" }).draft.brand_name).toBe("CTM");
+  });
   it("marks an antibiotic by its name, also when the reading missed it", () => expect(toDraft({ ...label, is_antibiotic: false }).draft.is_antibiotic).toBe(true));
 });
