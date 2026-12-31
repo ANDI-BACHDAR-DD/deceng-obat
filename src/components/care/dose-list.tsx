@@ -1,24 +1,30 @@
 "use client";
 
 import { Check, Undo2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { asNeededOf, type Dose } from "@/lib/care/schedule";
 import { SLOTS, type DoseLog, type Medication, type Slot } from "@/lib/care/types";
 import { formatClock, slotClock, SLOT_NAMES } from "@/lib/care/words";
 import { cn } from "@/lib/utils";
+import { doseSpeech, neededSpeech } from "@/lib/voice/text";
 import { Button } from "@/components/ui/button";
+import { SpeakButton } from "@/components/voice/speak-button";
 import { useCare } from "@/stores/care";
 import { Course, CourseBadge, DoseAmount, DoseWarning, MealNote, StockNote } from "./facts";
 import { PillArt } from "./pill-art";
 
 type Shared = { logs: DoseLog[]; now: Date; onOpen: (id: string) => void };
 
-function Name({ medication, onOpen }: { medication: Medication; onOpen: (id: string) => void }) {
+function Name({ medication, onOpen, speak }: { medication: Medication; onOpen: (id: string) => void; speak: ReactNode }) {
   const strength = medication.strength_label;
   return (
+    <div className="flex items-start gap-1.5">
     <h3 className="text-[1.0625rem] leading-snug font-semibold tracking-[-0.015em]">
       <button type="button" onClick={() => onOpen(medication.id)} className="rounded text-left underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-line-strong">{medication.brand_name}</button>
       {strength ? <span className="ml-2 font-mono text-note font-normal tracking-normal text-faint tabular-nums">{strength}</span> : null}
     </h3>
+    {speak}
+    </div>
   );
 }
 
@@ -31,7 +37,7 @@ function Row({ dose, here, logs, now, onOpen }: Shared & { dose: Dose; here: boo
     <li className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-3.5 px-4 py-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:px-5">
       <span className={cn("grid size-14 place-items-center rounded-2xl bg-well transition-opacity", log && "opacity-45")}><PillArt look={medication} className="size-11" /></span>
       <div className="min-w-0 space-y-2">
-        <Name medication={medication} onOpen={onOpen} />
+        <Name medication={medication} onOpen={onOpen} speak={<SpeakButton id={dose.key} lines={() => doseSpeech(dose)} what={medication.brand_name} />} />
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-note"><DoseAmount medication={medication} /><MealNote medication={medication} />{log ? null : <StockNote medication={medication} logs={logs} />}{medication.is_antibiotic && !here ? <CourseBadge /> : null}</p>
         {medication.is_antibiotic && here ? <Course medication={medication} logs={logs} now={now} /> : null}
         <DoseWarning dose={dose} />
@@ -101,7 +107,7 @@ export function AsNeededList({ medications, logs, now, onOpen }: Shared & { medi
             <li key={medication.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-3.5 px-4 py-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:px-5">
               <span className="grid size-14 place-items-center rounded-2xl bg-well"><PillArt look={medication} className="size-11" /></span>
               <div className="min-w-0 space-y-2">
-                <Name medication={medication} onOpen={onOpen} />
+                <Name medication={medication} onOpen={onOpen} speak={<SpeakButton id={medication.id} lines={() => neededSpeech(medication, state)} what={medication.brand_name} />} />
                 <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-note"><DoseAmount medication={medication} /><StockNote medication={medication} logs={logs} /></p>
                 <p className={cn("text-note", state.next ? "font-medium text-amber-ink" : "text-muted")}>{neededText(state)}</p>
               </div>

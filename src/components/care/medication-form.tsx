@@ -7,6 +7,7 @@ import { remainingOf, isAntibiotic } from "@/lib/care/stock";
 import { COLOURS, FORMS, MEAL_TIMINGS, medicationSchema, SLOTS, type Colour, type DosageForm, type DoseLog, type MealTiming, type Medication, type Member, type Slot, type Unit } from "@/lib/care/types";
 import { COLOUR_NAMES, FORM_NAMES, FORM_UNITS, formatNumber, MEAL_NAMES, parseNumber, SLOT_NAMES, slotClock } from "@/lib/care/words";
 import { reviewNew } from "@/lib/drugs/check";
+import { weightCheck } from "@/lib/pediatric/check";
 import type { Doubt, Draft } from "@/lib/scan/shape";
 import { FindingLines } from "@/components/check/finding";
 import { Button } from "@/components/ui/button";
@@ -46,8 +47,8 @@ export function milligrams(label: string): number | null {
   return Number.isFinite(value) && value > 0 ? value * factor : null;
 }
 
-/** What a scanner read. The fields it couldn't read stay empty and are marked until somebody fills them in. */
-export type Reading = { draft: Draft; doubts: readonly Doubt[]; id: string };
+/** What a scanner read, or what the syrup page worked out. Fields that nobody knows yet stay empty and are marked until somebody fills them in. */
+export type Reading = { draft: Draft; doubts: readonly Doubt[]; id?: string; from: "SCAN" | "SYRUP" };
 
 export function MedicationForm({ member, medication, reading, logs, onDone }: { member: Member; medication?: Medication; reading?: Reading; logs: DoseLog[]; onDone: () => void }) {
   const save = useCare((state) => state.saveMedication);
@@ -77,7 +78,7 @@ export function MedicationForm({ member, medication, reading, logs, onDone }: { 
     setProblems((old) => without(old, names));
     setDoubts((old) => old.filter((name) => !names.includes(name)));
   };
-  const unread = (name: Doubt) => (doubts.includes(name) ? "Tidak terbaca di etiket. Isi dari kemasannya." : undefined);
+  const unread = (name: Doubt) => (doubts.includes(name) ? (reading?.from === "SYRUP" ? "Isi dari kemasannya." : "Tidak terbaca di etiket. Isi dari kemasannya.") : undefined);
   const look = { dosage_form: form.shape, colour: form.colour, second_colour: form.shape === "CAPSULE" ? form.second : null };
   // Whoever hasn't touched the switch gets the answer that follows from the active ingredient.
   const antibiotic = form.antibioticTouched ? form.antibiotic : isAntibiotic(`${form.ingredient} ${form.brand}`);
@@ -89,7 +90,8 @@ export function MedicationForm({ member, medication, reading, logs, onDone }: { 
     return own.brand_name.length + own.generic_active_ingredient.length < 3 ? [] : reviewNew(own.brand_name ? own : { ...own, brand_name: form.ingredient }, others, member).filter((finding) => finding.level !== "SPACED");
   }, [medications, medication, member, form.brand, form.ingredient, form.needed, form.slots, form.meal]);
 
-  const severe = findings.some((finding) => finding.level === "SEVERE");
+  const weighed = weightCheck({ member, ingredient: `${form.ingredient} ${form.brand}`, strengthLabel: form.strength, unit: form.unit, amount: parseNumber(form.amount) }, new Date());
+  const severe = weighed?.level === "SEVERE" || findings.some((finding) => finding.level === "SEVERE");
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -122,7 +124,7 @@ export function MedicationForm({ member, medication, reading, logs, onDone }: { 
     <form data-medication-form onSubmit={(event) => void submit(event)} noValidate className="space-y-6">
       <div className="flex flex-wrap items-center gap-4">
         <span className="grid size-20 shrink-0 place-items-center rounded-3xl bg-well"><PillArt look={look} className="size-16" /></span>
-        <div className="min-w-0 flex-1 space-y-2"><p className="text-note text-muted">{reading ? "Cocokkan setiap baris dengan etiketnya. Yang kuning belum terbaca." : "Salin dari etiket. Samakan bentuk dan warnanya supaya mudah dikenali."}</p><Allergies names={member.allergies} /></div>
+        <div className="min-w-0 flex-1 space-y-2"><p className="text-note text-muted">{reading ? (reading.from === "SYRUP" ? "Takarannya dari kalkulator. Lengkapi yang kuning dari botolnya." : "Cocokkan setiap baris dengan etiketnya. Yang kuning belum terbaca.") : "Salin dari etiket. Samakan bentuk dan warnanya supaya mudah dikenali."}</p><Allergies names={member.allergies} /></div>
       </div>
       <div className="space-y-5">
         <Field label="Nama di kemasan" placeholder="Sanmol" value={form.brand} problem={problems.brand_name} flag={unread("brand_name")} autoComplete="off" onChange={(event) => change({ brand: event.target.value })} />
@@ -169,7 +171,7 @@ export function MedicationForm({ member, medication, reading, logs, onDone }: { 
       <SwitchField label="Antibiotik, wajib dihabiskan" hint={!form.antibioticTouched && antibiotic ? "Dikenali dari zat aktifnya." : "Jadwalnya menghitung mundur sampai butir terakhir."} checked={antibiotic} onChange={(value) => change({ antibiotic: value, antibioticTouched: true })} />
       <TextArea label="Aturan dari etiket" value={form.instructions} problem={problems.plain_indonesian_instructions} maxLength={400} placeholder="3 kali sehari 1 tablet sesudah makan" onChange={(event) => change({ instructions: event.target.value })} />
       <TextArea label="Pantangan makanan atau minuman" rows={2} value={form.warnings} problem={problems.food_warnings} placeholder="Beri jeda 2 jam dari susu" hint="Satu baris untuk satu pantangan." onChange={(event) => change({ warnings: event.target.value })} />
-      {findings.length > 0 ? <div role="status" className="space-y-2"><p className="text-body font-bold">Sebelum disimpan, baca ini dulu</p><FindingLines findings={findings} /></div> : null}
+      {findings.length > 0 || weighed ? <div role="status" className="space-y-2"><p className="text-body font-bold">Sebelum disimpan, baca ini dulu</p><FindingLines findings={weighed ? [weighed, ...findings] : findings} /></div> : null}
       <Button type="submit" variant={severe ? "secondary" : "primary"} size="lg" className="w-full">{medication ? "Simpan perubahan" : `${severe ? "Tetap tambahkan" : "Tambahkan"} ke jadwal ${member.name}`}</Button>
     </form>
   );

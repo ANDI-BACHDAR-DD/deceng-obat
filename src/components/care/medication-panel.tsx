@@ -4,7 +4,9 @@ import { Pencil, Square, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import type { DoseLog, Medication } from "@/lib/care/types";
 import { slotClock, SLOT_NAMES } from "@/lib/care/words";
+import { medicineSpeech, spoken } from "@/lib/voice/text";
 import { Button } from "@/components/ui/button";
+import { SpeakButton } from "@/components/voice/speak-button";
 import { useCare } from "@/stores/care";
 import { Course, DoseAmount, MealNote, StockNote } from "./facts";
 import { PillArt } from "./pill-art";
@@ -27,6 +29,7 @@ export function MedicationDetail({ medication, logs, now, onEdit, onDone }: { me
   return (
     <div className="space-y-6">
       <div className="grid place-items-center rounded-3xl bg-well py-7"><PillArt look={medication} className="size-32" /></div>
+      <SpeakButton id={`detail:${medication.id}`} lines={() => [...medicineSpeech(medication), ...(medication.plain_indonesian_instructions ? ["Menurut etiket:", spoken(medication.plain_indonesian_instructions)] : [])]} what={medication.brand_name} label="Bacakan aturan minum" className="w-full" />
       {medication.plain_indonesian_instructions ? <p className="text-lg leading-relaxed font-medium text-pretty">{medication.plain_indonesian_instructions}</p> : null}
       {medication.food_warnings.length > 0 ? (
         <ul className="space-y-2.5 rounded-2xl bg-amber/12 px-4 py-3.5 lansia:border-2">

@@ -4,6 +4,7 @@ import { Pencil, Plus, RotateCcw, ScanLine, Users } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { NoticeBar } from "@/components/shell/notice";
+import { ReminderBar } from "@/components/remind/reminder-bar";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { useFamily } from "@/hooks/use-family";
@@ -15,6 +16,8 @@ import { ageOf, formatDay, formatNumber } from "@/lib/care/words";
 import { cn } from "@/lib/utils";
 import { useCare } from "@/stores/care";
 import { SafetyBanner } from "@/components/check/safety-banner";
+import { SpeakButton } from "@/components/voice/speak-button";
+import { daySpeech } from "@/lib/voice/text";
 import { AsNeededList, Timeline } from "./dose-list";
 import { Dial } from "./dial";
 import { Allergies } from "./facts";
@@ -115,7 +118,7 @@ export function Dashboard() {
       {lansia ? (
         <div className="mt-7 space-y-8">
           <LansiaView today={today} needed={needed} onOpen={onOpen} />
-          <div className="flex flex-wrap gap-3"><Button asChild size="lg"><Link href="/scan"><ScanLine />Pindai etiket</Link></Button><Button size="lg" onClick={() => open({ kind: "add-medication" })}><Plus />Tambah obat</Button><Button size="lg" onClick={() => open({ kind: "edit-member" })}><Pencil />Ubah data {member.name}</Button><Button size="lg" onClick={() => open({ kind: "add-member" })}><Users />Tambah anggota</Button></div>
+          <div className="flex flex-wrap gap-3">{doses.length > 0 ? <ReminderBar today={today} large /> : null}<Button asChild size="lg"><Link href="/scan"><ScanLine />Pindai etiket</Link></Button><Button size="lg" onClick={() => open({ kind: "add-medication" })}><Plus />Tambah obat</Button><Button size="lg" onClick={() => open({ kind: "edit-member" })}><Pencil />Ubah data {member.name}</Button><Button size="lg" onClick={() => open({ kind: "add-member" })}><Users />Tambah anggota</Button></div>
           {space === "demo" ? <div className="border-t-2 pt-6"><DemoBar /></div> : null}
         </div>
       ) : (
@@ -127,6 +130,7 @@ export function Dashboard() {
             </div>
             <div className="flex flex-wrap gap-2"><Button asChild size="lg"><Link href="/scan"><ScanLine />Pindai etiket</Link></Button><Button size="lg" onClick={() => open({ kind: "add-medication" })}><Plus />Tambah obat</Button></div>
           </div>
+          {doses.length > 0 ? <div className="-mt-1 mb-6 flex flex-wrap items-center gap-1.5"><SpeakButton id="day" lines={() => daySpeech(member.name, doses)} what="jadwal hari ini" label={<span>Bacakan<span className="max-sm:hidden"> jadwal</span></span>} /><ReminderBar today={today} /></div> : null}
           <div className="grid items-start gap-7 lg:grid-cols-[23rem_minmax(0,1fr)] lg:gap-10">
             <aside aria-label="Ringkasan" className={cn("glass rounded-3xl p-5 sm:p-6 lg:sticky lg:top-20", nothing && "max-lg:order-last")}>
               <div className="mx-auto max-w-[20rem] px-2 pt-2"><Dial key={member.id} doses={doses} count={count} now={now} /></div>

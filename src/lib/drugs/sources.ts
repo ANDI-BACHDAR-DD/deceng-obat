@@ -40,5 +40,12 @@ export const SOURCES = {
   aspirinAge: { name: "NHS, aspirin", url: "https://www.nhs.uk/medicines/low-dose-aspirin/who-can-and-cannot-take-low-dose-aspirin/" },
   penicillinAllergy: { name: "NHS Fife, alergi penisilin", url: "https://rightdecisions.scot.nhs.uk/antimicrobial-prescribing-nhs-fife/hospital-guidance/penicillin-allergy" },
   jamu: { name: "BPOM, 9 Desember 2026", url: "https://www.pom.go.id/siaran-pers/bpom-ungkap-33-produk-obat-bahan-alam-dan-suplemen-kesehatan-mengandung-bahan-kimia-obat-masyarakat-diminta-lebih-waspada" },
+  childParacetamol: { name: "Label Panadol Children 120 mg/5 ml, HSA Singapura", url: "https://www.ndf.gov.sg/about-drugs/product-information/SIN12660P/" },
+  childDoses: { name: "AboutKidsHealth SickKids, tabel dosis", url: "https://www.aboutkidshealth.ca/globalassets/assets/acetaminophen-and-ibuprofen-dose-recommendations.pdf" },
+  childIbuprofen: { name: "Label ibuprofen 100 mg/5 ml, emc", url: "https://www.medicines.org.uk/emc/product/5641/smpc" },
+  childIbuprofenLocal: { name: "Alodokter, Proris", url: "https://www.alodokter.com/proris" },
+  childSafety: { name: "NHS, obat untuk bayi dan anak", url: "https://www.nhs.uk/baby/health/medicines-for-babies-and-children/" },
+  dengue: { name: "WHO, demam berdarah", url: "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue" },
+  childFever: { name: "MSD Manual, demam pada bayi dan anak", url: "https://www.msdmanuals.com/id/home/masalah-kesehatan-anak/gejala-pada-bayi-dan-anak-anak/demam-pada-bayi-dan-anak-anak" },
 } as const;
 export type SourceId = keyof typeof SOURCES;

@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto flex h-16 max-w-[76rem] items-center gap-2 px-4 sm:px-6">
             <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-lg text-[1.0625rem] font-bold tracking-[-0.03em] whitespace-nowrap">
               <Logo className="size-7 shrink-0 lansia:max-[359px]:hidden" />
-              <span className="max-[379px]:sr-only lansia:max-[639px]:sr-only">{SITE.name}</span>
+              <span className="max-[379px]:sr-only lansia:max-[639px]:sr-only lansia:lg:max-xl:sr-only">{SITE.name}</span>
             </Link>
             <HeaderNav />
             <div className="ml-auto flex items-center gap-1.5">
@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto grid max-w-[76rem] gap-x-12 gap-y-6 px-4 pt-7 pb-28 text-note text-muted sm:px-6 md:grid-cols-[1.4fr_1fr]">
             <div className="max-w-[62ch] space-y-2.5">
               <p>Deceng Obat membantu mengingat, bukan mengobati. Dosis dan aturan minum mengikuti etiket dari apotek. Bila ragu, tanyakan apoteker atau dokter. Dalam keadaan darurat, hubungi 119.</p>
-              <p>Catatan Anda tersimpan di browser perangkat ini. Hanya dua hal yang keluar, dan hanya saat Anda menekan tombolnya: foto etiket yang dipindai, dan nama obat yang ditanyakan ke AI. Keduanya dibaca Google Gemini dan tidak kami simpan. Menghapus data browser juga menghapus catatan ini.</p>
+              <p>Catatan Anda tersimpan di browser perangkat ini. Hanya dua hal yang keluar, dan hanya saat Anda menekan tombolnya: foto etiket yang dipindai, dan nama obat yang ditanyakan ke AI. Keduanya dibaca Google Gemini dan tidak kami simpan. Pengingat WhatsApp baru terkirim setelah Anda menekan kirim di WhatsApp. Suara dibacakan oleh browser, dan pada sebagian perangkat teksnya diolah penyedia suaranya. Menghapus data browser juga menghapus catatan ini.</p>
             </div>
             <div className="space-y-2.5 md:text-right">
               <p>Dirancang dan dibuat oleh<br /><a className={link} href={SITE.author.url} target="_blank" rel="noreferrer">{SITE.author.name}</a></p>

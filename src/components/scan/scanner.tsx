@@ -203,7 +203,7 @@ function Desk({ today }: { today: Today }) {
         </div>
       </div>
       <Panel open={open} onOpenChange={setOpen} title={`Obat untuk ${member.name}`}>
-        {chosen ? <MedicationForm key={`${chosen.id}:${member.id}`} member={member} reading={chosen} logs={logs} onDone={() => setOpen(false)} /> : null}
+        {chosen ? <MedicationForm key={`${chosen.id}:${member.id}`} member={member} reading={{ ...chosen, from: "SCAN" }} logs={logs} onDone={() => setOpen(false)} /> : null}
       </Panel>
     </>
   );

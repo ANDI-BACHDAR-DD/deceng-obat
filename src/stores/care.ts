@@ -6,6 +6,7 @@ import { demoFamily } from "@/lib/care/demo";
 import { doseId } from "@/lib/care/schedule";
 import type { DoseLog, Family, Medication, Member, Slot } from "@/lib/care/types";
 import * as db from "@/lib/db";
+import { useRemind } from "./remind";
 
 const SPACE_KEY = "deceng-obat-space";
 const memberKey = (space: db.Space) => `deceng-obat-member-${space}`;
@@ -120,6 +121,7 @@ export const useCare = create<CareState>((set, get) => {
       const gone = members.find((member) => member.id === id);
       const saved = await commit({ members: rest, medications: medications.filter((row) => row.member_id !== id), logs: logs.filter((row) => row.member_id !== id) }, () => db.removeMember(space, id));
       if (!saved) return;
+      useRemind.getState().keepNumber(id, null);
       if (memberId === id) set({ memberId: rest[0]?.id ?? null });
       get().say(`${gone?.name ?? "Anggota"} sudah dihapus beserta catatan obatnya.`);
     },

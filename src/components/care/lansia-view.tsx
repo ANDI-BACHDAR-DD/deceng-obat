@@ -6,15 +6,14 @@ import type { Medication } from "@/lib/care/types";
 import { formatClock, slotClock, SLOT_NAMES } from "@/lib/care/words";
 import type { Today } from "@/hooks/use-today";
 import { Button } from "@/components/ui/button";
+import { greeting } from "@/lib/remind/message";
 import { cn } from "@/lib/utils";
+import { daySpeech, doseSpeech, neededSpeech } from "@/lib/voice/text";
+import { SpeakButton } from "@/components/voice/speak-button";
 import { useCare } from "@/stores/care";
 import { Allergies, Course, CourseBadge, DoseAmount, DoseWarning, MealNote, StockNote } from "./facts";
 import { neededText } from "./dose-list";
 import { PillArt } from "./pill-art";
-
-function greeting(hour: number): string {
-  return hour < 3 ? "Selamat malam" : hour < 11 ? "Selamat pagi" : hour < 15 ? "Selamat siang" : hour < 18 ? "Selamat sore" : "Selamat malam";
-}
 
 function Head({ medication, onOpen }: { medication: Medication; onOpen: (id: string) => void }) {
   return (
@@ -41,6 +40,7 @@ function BigCard({ dose, today, onOpen }: { dose: Dose; today: Today; onOpen: (i
         <DoseWarning dose={dose} />
       </div>
       <Button size="giant" variant={now ? "primary" : "secondary"} onClick={() => void take(medication, dose.slot)}><Check strokeWidth={3} />SUDAH DIMINUM</Button>
+      <SpeakButton id={dose.key} lines={() => doseSpeech(dose)} what={medication.brand_name} giant />
     </li>
   );
 }
@@ -63,6 +63,7 @@ export function LansiaView({ today, needed, onOpen }: { today: Today; needed: Me
         <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.03em]">{greeting(now.getHours())}, {member.name}</h1>
         <p className="mt-2 text-lg">{count.total === 0 ? "Hari ini tidak ada obat terjadwal." : count.taken === count.total ? "Semua obat hari ini sudah diminum." : `${count.taken} dari ${count.total} obat sudah diminum.`}</p>
         <Allergies names={member.allergies} className="mt-4" />
+        <SpeakButton id="day" lines={() => daySpeech(member.name, doses)} what="jadwal hari ini" label="BACAKAN JADWAL" giant className="mt-5 sm:max-w-[24rem]" />
       </div>
       {first.length > 0 && slot ? (
         <section aria-label="Berikutnya">
@@ -80,6 +81,7 @@ export function LansiaView({ today, needed, onOpen }: { today: Today; needed: Me
                 <Head medication={dose.medication} onOpen={onOpen} />
                 <div className="space-y-2.5 text-body font-semibold"><MealNote medication={dose.medication} />{dose.medication.is_antibiotic ? <p className="text-note"><CourseBadge /></p> : null}<DoseWarning dose={dose} /></div>
                 <Button size="giant" onClick={() => void take(dose.medication, dose.slot)}><Check strokeWidth={3} />SUDAH DIMINUM</Button>
+                <SpeakButton id={dose.key} lines={() => doseSpeech(dose)} what={dose.medication.brand_name} giant />
               </li>
             ))}
           </ul>
@@ -96,6 +98,7 @@ export function LansiaView({ today, needed, onOpen }: { today: Today; needed: Me
                   <Head medication={medication} onOpen={onOpen} />
                   <p className={cn("text-body font-semibold", state.next && "text-amber-ink")}>{neededText(state)}</p>
                   <Button size="giant" disabled={state.next !== null} onClick={() => void take(medication, null)}><Check strokeWidth={3} />CATAT DOSIS</Button>
+                  <SpeakButton id={medication.id} lines={() => neededSpeech(medication, state)} what={medication.brand_name} giant />
                 </li>
               );
             })}

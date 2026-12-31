@@ -80,3 +80,16 @@ self.addEventListener("fetch", (event) => {
     })(),
   );
 });
+
+// A press on a reminder brings the app to the front, or opens it.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = windows.find((client) => new URL(client.url).pathname === "/") ?? windows[0];
+      if (!open) return self.clients.openWindow("/");
+      return open.focus();
+    })(),
+  );
+});
