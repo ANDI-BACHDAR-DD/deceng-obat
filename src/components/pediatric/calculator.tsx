@@ -94,7 +94,7 @@ function Result({ range, drug, kg, amount, onAmount, given, now }: { range: Rang
       </dl>
       {given.last ? (
         <p className={cn("rounded-2xl px-4 py-3 text-body font-medium lansia:border-2 lansia:border-line-strong", given.next ? "bg-amber/12 text-amber-ink" : "bg-raised-2")}>
-          Tercatat {given.times} dosis {rule.name.toLowerCase()} dalam 24 jam, terakhir pukul {formatClock(given.last)}. {given.next ? `Tunggu sampai pukul ${formatClock(given.next)}${given.next.getDate() === now.getDate() ? "" : " besok"}.` : "Jedanya sudah cukup."}
+          Tercatat {given.times} dosis {rule.name.toLowerCase()} dalam 24 jam, terakhir {given.last.getDate() === now.getDate() ? "" : "kemarin "}pukul {formatClock(given.last)}. {given.next ? `Tunggu sampai pukul ${formatClock(given.next)}${given.next.getDate() === now.getDate() ? "" : " besok"}.` : "Jedanya sudah cukup."}
         </p>
       ) : null}
       {range.highMl > 15 ? <p className="text-note text-muted">Volumenya banyak untuk sekali minum. Tanyakan apoteker apakah ada sirup yang lebih pekat atau tablet yang cocok.</p> : null}
