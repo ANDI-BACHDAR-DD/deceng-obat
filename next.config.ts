@@ -1,15 +1,16 @@
 import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV === "development";
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : "";
 
-/** connect-src keeps the promise of this phase in a form the browser enforces: the page can talk to this site and to nobody else. */
+/** connect-src is the privacy promise in a form the browser enforces: the page can talk to this site and to the account database, and to nobody else. */
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self' data:",
-  `connect-src 'self'${dev ? " ws:" : ""}`,
+  `connect-src 'self'${supabase ? ` ${supabase}` : ""}${dev ? " ws:" : ""}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

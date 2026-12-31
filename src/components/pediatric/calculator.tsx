@@ -115,7 +115,7 @@ function Peek({ text, bad }: { text: string; bad: boolean }) {
   return (
     <>
       <span ref={mark} id="takaran" className="block scroll-mt-24" />
-      {below ? <a href="#takaran" className={cn("animate-rise fixed inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-12 max-w-[25rem] items-center justify-between gap-3 rounded-2xl px-4 py-2 text-body font-bold shadow-float md:bottom-4 lg:hidden", bad ? "bg-coral-deep text-white" : "bg-ink text-canvas")}>{text}<ArrowDown className="size-5 shrink-0" aria-hidden="true" /></a> : null}
+      {below ? <a href="#takaran" className={cn("animate-rise fixed inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-12 max-w-[25rem] items-center justify-between gap-3 rounded-2xl px-4 py-2 text-body font-bold shadow-float lg:hidden", bad ? "bg-coral-deep text-white" : "bg-ink text-canvas")}>{text}<ArrowDown className="size-5 shrink-0" aria-hidden="true" /></a> : null}
     </>
   );
 }

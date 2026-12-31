@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { useSync } from "@/stores/sync";
 import { useVoice } from "@/stores/voice";
 import { useInstall, type InstallPromptEvent } from "@/stores/install";
 
@@ -20,6 +21,21 @@ export function Runtime() {
     return () => {
       window.removeEventListener("beforeinstallprompt", offer);
       window.removeEventListener("appinstalled", installed);
+    };
+  }, []);
+  // The other phone may have changed something: look when the app comes back into view, and every minute while it stays there.
+  useEffect(() => {
+    void useSync.getState().boot();
+    const look = () => {
+      if (document.visibilityState === "visible" && useSync.getState().on) void useSync.getState().run();
+    };
+    const timer = setInterval(look, 60_000);
+    document.addEventListener("visibilitychange", look);
+    window.addEventListener("online", look);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", look);
+      window.removeEventListener("online", look);
     };
   }, []);
   // A voice that goes on talking about a page nobody sees any more is only confusing.

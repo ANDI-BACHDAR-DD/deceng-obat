@@ -8,6 +8,7 @@ import { SITE } from "@/lib/site";
 import { InstallButton } from "./install";
 import { Dock, HeaderNav } from "./nav";
 import { Runtime } from "./runtime";
+import { AccountLink } from "./account-link";
 import { LansiaToggle, ThemeToggle } from "./toggles";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -25,9 +26,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
             <HeaderNav />
             <div className="ml-auto flex items-center gap-1.5">
-              <InstallButton className="hidden rounded-full lg:inline-flex lansia:hidden" />
+              <InstallButton className="hidden rounded-full xl:inline-flex lansia:hidden" />
               <LansiaToggle />
               <ThemeToggle />
+              <AccountLink />
             </div>
           </div>
         </header>
@@ -36,12 +38,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto grid max-w-[76rem] gap-x-12 gap-y-6 px-4 pt-7 pb-28 text-note text-muted sm:px-6 md:grid-cols-[1.4fr_1fr]">
             <div className="max-w-[62ch] space-y-2.5">
               <p>Deceng Obat membantu mengingat, bukan mengobati. Dosis dan aturan minum mengikuti etiket dari apotek. Bila ragu, tanyakan apoteker atau dokter. Dalam keadaan darurat, hubungi 119.</p>
-              <p>Catatan Anda tersimpan di browser perangkat ini. Hanya dua hal yang keluar, dan hanya saat Anda menekan tombolnya: foto etiket yang dipindai, dan nama obat yang ditanyakan ke AI. Keduanya dibaca Google Gemini dan tidak kami simpan. Pengingat WhatsApp baru terkirim setelah Anda menekan kirim di WhatsApp. Suara dibacakan oleh browser, dan pada sebagian perangkat teksnya diolah penyedia suaranya. Menghapus data browser juga menghapus catatan ini.</p>
+              <p>Catatan Anda tersimpan di browser perangkat ini. Foto etiket yang Anda pindai dan nama obat yang Anda tanyakan ke AI dibaca Google Gemini, dan tidak kami simpan. Kalau sinkronisasi dinyalakan, salinan jadwalnya disimpan di akun Anda. Pengingat WhatsApp baru terkirim setelah Anda menekan kirim di WhatsApp. Suara dibacakan oleh browser, dan pada sebagian perangkat teksnya diolah penyedia suaranya. Menghapus data browser juga menghapus catatan ini.</p>
             </div>
             <div className="space-y-2.5 md:text-right">
               <p>Dirancang dan dibuat oleh<br /><a className={link} href={SITE.author.url} target="_blank" rel="noreferrer">{SITE.author.name}</a></p>
               <p className="flex flex-wrap gap-x-5 gap-y-1 md:justify-end"><a className={link} href={SITE.author.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a className={link} href={SITE.repository} target="_blank" rel="noreferrer">Kode sumber</a></p>
-              <InstallButton className="lg:hidden lansia:inline-flex" />
+              <p className="flex flex-wrap gap-x-5 gap-y-1 md:justify-end"><Link className={link} href="/account">Bagi ke HP lain</Link><Link className={link} href="/pediatric">Takaran sirup anak</Link></p>
+              <InstallButton className="xl:hidden lansia:inline-flex" />
             </div>
           </div>
         </footer>

@@ -27,6 +27,14 @@ function remember(key: string, value: string): void {
   }
 }
 
+/** The sync listens here. It is not imported, because it has to read this store itself. */
+let onChange: (() => void) | null = null;
+export const whenFamilyChanges = (listener: () => void): void => {
+  onChange = listener;
+};
+/** Writes on their way to the disk. Whoever reads the family anew waits for them, or it would bring back what was just changed. */
+const writing = new Set<Promise<void>>();
+
 const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("deceng-obat");
 
 export type Notice = { id: number; text: string; tone: "good" | "bad"; undo?: () => void };
@@ -61,14 +69,19 @@ export const useCare = create<CareState>((set, get) => {
     const { members, medications, logs, stored, space } = get();
     set(change);
     if (!stored) return true;
+    const work = store();
+    writing.add(work);
     try {
-      await store();
+      await work;
       channel?.postMessage(space);
+      if (space === "family") onChange?.();
       return true;
     } catch {
       set({ members, medications, logs });
       get().say("Perubahan tidak tersimpan. Periksa ruang kosong di perangkat, lalu coba lagi.", "bad");
       return false;
+    } finally {
+      writing.delete(work);
     }
   }
 
@@ -88,7 +101,10 @@ export const useCare = create<CareState>((set, get) => {
       let stored = true;
       try {
         if (space === "demo" && (await db.seededOn("demo")) !== careDate(now)) await db.writeFamily("demo", demoFamily(now), careDate(now));
-        family = await db.readFamily(space);
+        do {
+          await Promise.allSettled(writing);
+          family = await db.readFamily(space);
+        } while (writing.size > 0);
       } catch {
         stored = false;
         family = space === "demo" ? demoFamily(now) : EMPTY;
@@ -121,7 +137,7 @@ export const useCare = create<CareState>((set, get) => {
       const gone = members.find((member) => member.id === id);
       const saved = await commit({ members: rest, medications: medications.filter((row) => row.member_id !== id), logs: logs.filter((row) => row.member_id !== id) }, () => db.removeMember(space, id));
       if (!saved) return;
-      useRemind.getState().keepNumber(id, null);
+      useRemind.getState().forget(id);
       if (memberId === id) set({ memberId: rest[0]?.id ?? null });
       get().say(`${gone?.name ?? "Anggota"} sudah dihapus beserta catatan obatnya.`);
     },

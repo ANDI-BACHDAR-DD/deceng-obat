@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { NoticeBar } from "@/components/shell/notice";
 import { ReminderBar } from "@/components/remind/reminder-bar";
+import { SyncNote } from "@/components/account/sync-note";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { useFamily } from "@/hooks/use-family";
@@ -50,7 +51,7 @@ function FirstMember() {
       <div>
         <h1 className="text-[2.25rem] leading-[1.05] font-bold tracking-[-0.045em] text-balance sm:text-5xl">Siapa yang minum obat?</h1>
         <p className="mt-5 max-w-[46ch] text-body text-muted">Mulai dari satu orang. Anggota lain bisa ditambahkan kapan saja, dan masing-masing punya jadwal sendiri. Semuanya tersimpan di perangkat ini.</p>
-        <Button className="mt-6" onClick={() => void load("demo")}>Kembali ke keluarga contoh</Button>
+        <div className="mt-6 flex flex-wrap gap-2"><Button onClick={() => void load("demo")}>Kembali ke keluarga contoh</Button><Button asChild variant="ghost"><Link href="/account">Ambil dari HP lain</Link></Button></div>
       </div>
       <div className="glass rounded-3xl p-5 sm:p-6"><MemberForm onDone={() => undefined} /></div>
     </div>
@@ -144,7 +145,7 @@ export function Dashboard() {
           </div>
         </>
       )}
-      {space === "family" ? <Button variant="ghost" size="sm" className="mt-10" onClick={() => void load("demo")}><Users />Lihat keluarga contoh</Button> : null}
+      {space === "family" ? <div className="mt-10 flex flex-wrap items-center gap-x-2 gap-y-1"><SyncNote /><Button variant="ghost" size="sm" onClick={() => void load("demo")}><Users />Lihat keluarga contoh</Button></div> : null}
 
       <Panel open={sheet !== null} onOpenChange={(next) => (next ? undefined : close())} title={shown ? title[shown.kind] : ""}>
         {shown?.kind === "add-member" ? <MemberForm relation={members.some((row) => row.relation === "SELF") ? "MOTHER" : "SELF"} onDone={close} /> : null}

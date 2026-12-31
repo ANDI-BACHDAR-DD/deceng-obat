@@ -1,8 +1,8 @@
 {
   "name": "deceng-obat",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Offline-first family medication schedule with a circadian dashboard and an elderly mode",
+  "description": "Offline-first family medication schedule with label scanning, interaction rules, an elderly mode, an emergency card and optional sync",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -18,11 +18,14 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.150",
+    "@supabase/supabase-js": "^2.121.0",
     "ai": "^7.1.23",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.4",
     "idb": "^8.0.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^1.97.0",
     "next": "^15.5.31",
     "radix-ui": "^1.10.1",
