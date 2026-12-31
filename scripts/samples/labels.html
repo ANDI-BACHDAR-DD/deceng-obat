@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- The three invented labels in public/samples. Open it with ?puskesmas, ?demam-anak or ?maag-nyeri at 900 x 1200 and take a picture. -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Hand; src: url("hand.woff2"); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 900px; height: 1200px; overflow: hidden; position: relative; font-family: "Liberation Sans", Arial, sans-serif; color: #15213a; }
+  section { position: absolute; inset: 0; display: none; }
+  .hand { font-family: Hand, cursive; font-size: 1.75em; line-height: 0.6; color: #1d2f8f; letter-spacing: 0.01em; padding: 0 6px; }
+  .shade { position: absolute; inset: 0; background: radial-gradient(120% 90% at 25% 12%, rgb(255 246 225 / 0.32), transparent 52%), radial-gradient(130% 110% at 40% 35%, transparent 55%, rgb(0 0 0 / 0.5)); pointer-events: none; }
+
+  #puskesmas { background: repeating-linear-gradient(91deg, rgb(70 38 14 / 0.12) 0 3px, transparent 3px 17px, rgb(255 220 170 / 0.08) 17px 21px, transparent 21px 46px), linear-gradient(100deg, #b98a5c, #a87649 40%, #bb8c5e); }
+  .bag { position: absolute; left: 105px; top: 70px; width: 690px; height: 1050px; border-radius: 12px 12px 26px 26px; background: linear-gradient(115deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.16) 30%, rgb(255 255 255 / 0.34) 62%, rgb(255 255 255 / 0.14)); box-shadow: 0 26px 50px rgb(40 18 4 / 0.45), inset 0 0 0 2px rgb(255 255 255 / 0.35); transform: rotate(-2.4deg); }
+  .zip { position: absolute; left: 0; right: 0; top: 48px; height: 14px; background: linear-gradient(#d43c4a, #f0707b 40%, #b22b38); opacity: 0.8; }
+  .capsule { position: absolute; width: 118px; height: 42px; border-radius: 21px; background: linear-gradient(rgb(255 255 255 / 0.55), transparent 45%, rgb(0 0 0 / 0.25)), linear-gradient(90deg, #a5202f 50%, #e8b32e 50%); box-shadow: 0 6px 10px rgb(40 18 4 / 0.35); }
+  .paper { position: absolute; background: #fdfdfa; box-shadow: 0 5px 14px rgb(20 10 0 / 0.3); }
+  .blue { color: #14357e; }
+  .rule { border-bottom: 2px dotted #7f92bd; flex: 1; padding-left: 8px; }
+  .row { display: flex; align-items: baseline; gap: 10px; }
+
+  #demam-anak { background: linear-gradient(#dfe6e4, #c4cfcd 62%, #8f9d9c 62.2%, #b9c5c3); }
+  .bottle { position: absolute; left: 160px; top: 210px; width: 580px; height: 900px; border-radius: 90px 90px 38px 38px; background: linear-gradient(90deg, #2c1003, #7a3408 12%, #b65c17 24%, #6a2c07 48%, #7d380b 74%, #3c1604 92%, #1f0b02); box-shadow: 0 50px 60px -18px rgb(20 20 10 / 0.6); }
+  .neck { position: absolute; left: 330px; top: 130px; width: 240px; height: 120px; background: linear-gradient(90deg, #2c1003, #9a4a10 30%, #5b2606 70%, #250d02); }
+  .cap { position: absolute; left: 310px; top: 16px; width: 280px; height: 140px; border-radius: 22px 22px 8px 8px; background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.12) 0 4px, transparent 4px 15px), linear-gradient(90deg, #a9b2b5, #ffffff 34%, #dfe5e7 66%, #929c9f); box-shadow: 0 6px 12px rgb(0 0 0 / 0.35); }
+  .thermal { left: 176px; top: 372px; width: 548px; padding: 28px 32px 30px; font: 25px/1.42 "Liberation Mono", monospace; color: #15181a; }
+
+  #maag-nyeri { background: radial-gradient(circle at 30% 20%, #35606a, #24464e 60%, #16323a); }
+  .slip { left: 90px; width: 720px; padding: 26px 34px 30px; }
+</style>
+
+<section id="puskesmas">
+  <div class="bag">
+    <div class="zip"></div>
+    <i class="capsule" style="left:70px;top:860px;transform:rotate(18deg)"></i><i class="capsule" style="left:180px;top:930px;transform:rotate(-30deg)"></i><i class="capsule" style="left:300px;top:866px;transform:rotate(4deg)"></i><i class="capsule" style="left:330px;top:950px;transform:rotate(40deg)"></i><i class="capsule" style="left:452px;top:912px;transform:rotate(-12deg)"></i><i class="capsule" style="left:540px;top:850px;transform:rotate(64deg)"></i><i class="capsule" style="left:90px;top:968px;transform:rotate(8deg)"></i><i class="capsule" style="left:520px;top:975px;transform:rotate(-4deg)"></i>
+    <div class="paper blue" style="left:56px;top:120px;width:578px;height:610px;padding:26px 32px;border:3px solid #14357e;transform:rotate(1.2deg)">
+      <div style="text-align:center;border-bottom:4px double #14357e;padding-bottom:14px"><b style="font-size:33px;letter-spacing:1px">PUSKESMAS CONTOH</b><div style="font-size:19px;margin-top:4px">Jl. Karangan No. 7, Kota Contoh</div></div>
+      <div class="row" style="font-size:22px;margin-top:18px">No.<span class="rule hand">217</span>Tgl.<span class="rule hand">28-12-26</span></div>
+      <div class="row" style="font-size:22px;margin-top:18px">Nama<span class="rule hand">Bp. Contoh</span></div>
+      <div style="margin-top:30px;font-size:31px;font-weight:bold">Amoxicillin 500 mg kapsul</div>
+      <div style="font-size:24px;margin-top:4px">No. XV</div>
+      <div style="display:flex;justify-content:center;align-items:baseline;gap:12px;margin:34px 0 8px;font-size:38px;font-weight:bold"><span class="hand" style="font-size:88px;border-bottom:2px dotted #7f92bd">3</span>x sehari<span class="hand" style="font-size:88px;border-bottom:2px dotted #7f92bd">1</span>kapsul</div>
+      <div style="text-align:center;font-size:28px;margin-top:24px"><s style="opacity:.55">Sebelum</s> / <b style="border:3px solid #1d2f8f;border-radius:50%;padding:7px 22px">Sesudah</b> makan</div>
+      <div style="margin-top:34px;text-align:center;background:#14357e;color:#fff;font-weight:bold;font-size:28px;padding:11px">ANTIBIOTIK, HABISKAN</div>
+    </div>
+  </div>
+</section>
+
+<section id="demam-anak">
+  <div class="neck"></div><div class="cap"></div><div class="bottle"></div>
+  <div class="paper thermal">
+    <div style="text-align:center"><b style="font-size:32px">APOTEK CONTOH SEHAT</b><br><span style="font-size:20px">Jl. Karangan No. 12, Kota Contoh</span></div>
+    <div style="border-top:3px dashed #15181a;margin:14px 0"></div>
+    No: 0412 &nbsp; 29/12/2026<br>An. Contoh (5 th)
+    <div style="margin-top:14px;font-size:32px;line-height:1.25"><b>SANMOL SIRUP<br>120 mg/5 ml</b></div>Isi 60 ml
+    <div style="margin-top:14px;font-size:31px;line-height:1.32"><b>4 x sehari<br>1½ sendok takar<br>(7,5 ml)</b></div>
+    <div style="margin-top:12px"><b>BILA DEMAM</b>, jeda 4 jam</div>
+    <div style="border-top:3px dashed #15181a;margin:14px 0 10px"></div>KOCOK DAHULU
+  </div>
+</section>
+
+<section id="maag-nyeri">
+  <div class="paper slip" style="top:78px;transform:rotate(-1.8deg)">
+    <div style="display:flex;justify-content:space-between;border-bottom:3px solid #1d6b52;padding-bottom:12px;color:#1d6b52"><b style="font-size:30px">KLINIK CONTOH</b><span style="font-size:20px;align-self:end">Etiket 1 dari 2</span></div>
+    <div style="font-size:21px;margin-top:14px">Ny. Contoh &nbsp;&nbsp; 30/12/2026</div>
+    <div style="font-size:38px;font-weight:bold;margin-top:24px">Ibuprofen 400 mg tab</div><div style="font-size:25px">No. X</div>
+    <div class="hand" style="font-size:74px;margin-top:44px">S 3 dd 1 tab pc</div><div class="hand" style="font-size:74px;margin-top:38px">prn nyeri, tiap 8 jam</div>
+    <div style="height:22px"></div>
+  </div>
+  <div class="paper slip" style="top:636px;transform:rotate(1.4deg)">
+    <div style="display:flex;justify-content:space-between;border-bottom:3px solid #1d6b52;padding-bottom:12px;color:#1d6b52"><b style="font-size:30px">KLINIK CONTOH</b><span style="font-size:20px;align-self:end">Etiket 2 dari 2</span></div>
+    <div style="font-size:21px;margin-top:14px">Ny. Contoh &nbsp;&nbsp; 30/12/2026</div>
+    <div style="font-size:38px;font-weight:bold;margin-top:24px">Antasida DOEN tab</div><div style="font-size:25px">No. XX</div>
+    <div class="hand" style="font-size:74px;margin-top:44px">S 3 dd 1 tab ac</div>
+    <div style="font-size:26px;margin-top:30px">Kunyah sebelum ditelan</div>
+  </div>
+</section>
+<div class="shade"></div>
+<script>document.getElementById(location.search.slice(1)).style.display = "block";</script>

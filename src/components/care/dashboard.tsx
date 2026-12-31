@@ -1,17 +1,20 @@
 "use client";
 
-import { Pencil, Plus, RotateCcw, Users } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Pencil, Plus, RotateCcw, ScanLine, Users } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 import { NoticeBar } from "@/components/shell/notice";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
+import { useFamily } from "@/hooks/use-family";
 import { useLansia } from "@/hooks/use-look";
 import { useToday, type Today } from "@/hooks/use-today";
 import { careDate, dateAt } from "@/lib/care/days";
 import { isActive, isScheduled, weekOf } from "@/lib/care/schedule";
 import { ageOf, formatDay, formatNumber } from "@/lib/care/words";
 import { cn } from "@/lib/utils";
-import { listenToOtherTabs, useCare } from "@/stores/care";
+import { useCare } from "@/stores/care";
+import { SafetyBanner } from "@/components/check/safety-banner";
 import { AsNeededList, Timeline } from "./dose-list";
 import { Dial } from "./dial";
 import { Allergies } from "./facts";
@@ -67,8 +70,8 @@ function Empty({ name, onAdd, finished }: { name: string; onAdd: () => void; fin
   return (
     <div className="glass grid justify-items-start gap-4 rounded-3xl p-6 sm:p-8">
       <h2 className="text-2xl font-semibold tracking-[-0.03em]">{finished ? "Tidak ada obat hari ini" : `Belum ada obat untuk ${name}`}</h2>
-      <p className="max-w-[48ch] text-body text-muted">{finished ? "Semua obat yang tercatat sudah tuntas." : "Ambil kotak atau etiket obatnya, lalu salin nama, dosis, dan waktu minumnya."}</p>
-      <Button variant="primary" size="lg" onClick={onAdd}><Plus />Tambah obat</Button>
+      <p className="max-w-[48ch] text-body text-muted">{finished ? "Semua obat yang tercatat sudah tuntas." : "Foto etiket dari apotek, atau salin sendiri nama, dosis, dan waktu minumnya."}</p>
+      <div className="flex flex-wrap gap-2"><Button asChild variant="primary" size="lg"><Link href="/scan"><ScanLine />Pindai etiket</Link></Button><Button size="lg" onClick={onAdd}><Plus />Tulis sendiri</Button></div>
     </div>
   );
 }
@@ -76,6 +79,7 @@ function Empty({ name, onAdd, finished }: { name: string; onAdd: () => void; fin
 export function Dashboard() {
   const care = useCare();
   const { phase, space, members, load, chooseMember } = care;
+  useFamily();
   const today = useToday();
   const lansia = useLansia();
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -87,19 +91,6 @@ export function Dashboard() {
     setSheet(next);
   };
   const close = () => setSheet(null);
-
-  useEffect(() => {
-    void load();
-    return listenToOtherTabs();
-  }, [load]);
-
-  // The sample family belongs to one day. An app that stayed open overnight gets a new one.
-  const date = today ? careDate(today.now) : null;
-  const [first, setFirst] = useState<string | null>(null);
-  if (date !== null && first === null) setFirst(date);
-  useEffect(() => {
-    if (space === "demo" && date !== null && first !== null && date !== first) void load().then(() => setFirst(date));
-  }, [space, date, first, load]);
 
   const week = useMemo(() => (today ? weekOf(today.medications, today.logs, today.now) : []), [today]);
   if (phase === "loading") return null;
@@ -118,12 +109,13 @@ export function Dashboard() {
       <div className="space-y-4 pt-2 sm:pt-3">
         <MemberPills members={members} current={member.id} onChoose={chooseMember} onAdd={lansia ? null : () => open({ kind: "add-member" })} />
         {space === "demo" && !lansia ? <DemoBar /> : null}
+        <SafetyBanner member={member} medications={medications} now={now} />
       </div>
 
       {lansia ? (
         <div className="mt-7 space-y-8">
           <LansiaView today={today} needed={needed} onOpen={onOpen} />
-          <div className="flex flex-wrap gap-3"><Button size="lg" onClick={() => open({ kind: "add-medication" })}><Plus />Tambah obat</Button><Button size="lg" onClick={() => open({ kind: "edit-member" })}><Pencil />Ubah data {member.name}</Button><Button size="lg" onClick={() => open({ kind: "add-member" })}><Users />Tambah anggota</Button></div>
+          <div className="flex flex-wrap gap-3"><Button asChild size="lg"><Link href="/scan"><ScanLine />Pindai etiket</Link></Button><Button size="lg" onClick={() => open({ kind: "add-medication" })}><Plus />Tambah obat</Button><Button size="lg" onClick={() => open({ kind: "edit-member" })}><Pencil />Ubah data {member.name}</Button><Button size="lg" onClick={() => open({ kind: "add-member" })}><Users />Tambah anggota</Button></div>
           {space === "demo" ? <div className="border-t-2 pt-6"><DemoBar /></div> : null}
         </div>
       ) : (
@@ -133,7 +125,7 @@ export function Dashboard() {
               <h1 className="text-[2.125rem] leading-[1.05] font-bold tracking-[-0.045em] sm:text-[2.75rem]">Obat {member.name} hari ini</h1>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2"><p className="text-body text-muted">{formatDay(dateAt(careDate(now)))}</p><Allergies names={member.allergies} /></div>
             </div>
-            <Button size="lg" onClick={() => open({ kind: "add-medication" })}><Plus />Tambah obat</Button>
+            <div className="flex flex-wrap gap-2"><Button asChild size="lg"><Link href="/scan"><ScanLine />Pindai etiket</Link></Button><Button size="lg" onClick={() => open({ kind: "add-medication" })}><Plus />Tambah obat</Button></div>
           </div>
           <div className="grid items-start gap-7 lg:grid-cols-[23rem_minmax(0,1fr)] lg:gap-10">
             <aside aria-label="Ringkasan" className={cn("glass rounded-3xl p-5 sm:p-6 lg:sticky lg:top-20", nothing && "max-lg:order-last")}>

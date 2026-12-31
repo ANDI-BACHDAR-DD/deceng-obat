@@ -14,7 +14,7 @@ export function NoticeBar() {
     return () => clearTimeout(timer);
   }, [notice, dismiss]);
   return (
-    <div className="pointer-events-none fixed inset-x-3 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-[60] flex justify-center" role="status" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-3.5 lansia:max-lg:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-[60] flex justify-center" role="status" aria-live="polite">
         {notice ? (
           <div key={notice.id} className="animate-rise glass glass-thick pointer-events-auto flex max-w-[34rem] items-center gap-3 rounded-2xl py-2.5 pr-2 pl-4">
             {notice.tone === "good" ? <Check className="size-5 shrink-0 text-mint-ink" strokeWidth={2.25} aria-hidden="true" /> : <CircleAlert className="size-5 shrink-0 text-coral-ink" aria-hidden="true" />}

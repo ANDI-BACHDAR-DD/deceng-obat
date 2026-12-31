@@ -34,6 +34,8 @@ type CareState = Family & {
   phase: "loading" | "ready";
   space: db.Space;
   memberId: string | null;
+  /** The day on which the family was read, as YYYY-MM-DD. */
+  loadedOn: string | null;
   /** False when the browser refuses to store anything. The sample family then lives in memory only. */
   stored: boolean;
   notice: Notice | null;
@@ -74,6 +76,7 @@ export const useCare = create<CareState>((set, get) => {
     phase: "loading",
     space: "demo",
     memberId: null,
+    loadedOn: null,
     stored: true,
     notice: null,
 
@@ -92,7 +95,7 @@ export const useCare = create<CareState>((set, get) => {
       const last = recall(memberKey(space));
       const memberId = family.members.some((member) => member.id === last) ? last : (family.members[0]?.id ?? null);
       if (wanted) remember(SPACE_KEY, space);
-      set({ ...family, space, memberId, stored, phase: "ready" });
+      set({ ...family, space, memberId, stored, loadedOn: careDate(now), phase: "ready" });
       // Asks the browser not to clear the notes of a real family when the disk fills up.
       if (space === "family" && family.members.length > 0) void navigator.storage?.persist?.().catch(() => false);
     },

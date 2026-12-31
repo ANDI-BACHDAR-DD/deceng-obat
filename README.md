@@ -4,7 +4,7 @@ A medication schedule for a whole family, on one phone and without a login: **[d
 
 Part of a series with [Deceng PDF](https://deceng-pdf.vercel.app), [Deceng Media](https://deceng-media.vercel.app), [Deceng Link & QR](https://deceng-link-qr.vercel.app) and [Deceng Brankas](https://deceng-brankas.vercel.app).
 
-**Status: phase 1 of 4.** Done: design system, Mode Lansia, local database, sample family, daily dashboard, adding and editing medicines, optional database schema. Next: label scanner and interaction checker (2), syrup calculator, voice and WhatsApp reminders (3), emergency card and sync between phones (4).
+**Status: phase 2 of 4.** Done: design system, Mode Lansia, local database, sample family, daily dashboard, adding and editing medicines, optional database schema (1), label scanner and interaction checker (2). Next: syrup calculator, voice and WhatsApp reminders (3), emergency card and sync between phones (4).
 
 > The app helps people remember. It doesn't replace a pharmacist or a doctor, and the label of the pharmacy always wins.
 
@@ -13,13 +13,23 @@ Part of a series with [Deceng PDF](https://deceng-pdf.vercel.app), [Deceng Media
 ```mermaid
 flowchart LR
   subgraph phone[Browser on this device]
-    UI[Dashboard<br/>standard or Mode Lansia] --> ST[Store]
+    SC[Scan a label<br/>photo, sample or typed text] --> PV[Card and prefilled form<br/>unread fields stay empty]
+    PV -- "a person confirms" --> ST[Store]
+    UI[Dashboard<br/>standard or Mode Lansia] --> ST
     ST -- "shown at once,<br/>taken back if storing fails" --> DB[(IndexedDB<br/>demo and family kept apart)]
     DB --> ST
     ST --> EN[Schedule and stock<br/>pure functions]
     EN --> UI
+    RU[Interaction rules<br/>pure functions, offline] --> PV
+    RU --> UI
+    ST --> RU
+    LP[Label parser<br/>Indonesian and Latin, offline] --> PV
     SW[Service worker] -. "opens the app offline" .-> UI
   end
+  SC -- "JPEG, max 1600 px" --> API[/api/ai/scan-label/]
+  API -- "image and Zod schema" --> GE[Gemini]
+  API --> PV
+  RU -. "names only, on request" .-> AP[/api/ai/check-interactions/] --> GE
   DB -. "phase 4, optional" .-> SB[(Supabase<br/>schema deceng_obat<br/>row-level security)]
 ```
 
@@ -33,9 +43,28 @@ flowchart LR
 - **Late and too soon.** A late dose comes with the advice not to take two at once. A dose shortly after the last one comes with a warning.
 - **The sample family** is written around the moment of the visit, so there is always a past week and one dose left to mark. It lives in a database of its own and never touches real notes.
 
+## Scanning a label
+
+A photo is made smaller in the browser (which also drops its location data), read by Gemini through the Vercel AI SDK, and checked against a strict Zod schema. The model is told to copy and never to complete: a dose, a frequency or a quantity that can't be read comes back as `null`, stays empty in the form, and is marked until a person fills it in. Nothing reaches the schedule without that person.
+
+Without a connection or a key, a parser of our own reads typed label text, from “3 x sehari 1½ sendok takar bila demam” to “S 3 dd 1 tab pc prn”. The three sample labels fall back to it by themselves. They are invented, and [`scripts/samples/labels.html`](scripts/samples/labels.html) draws them.
+
+## Checking interactions
+
+[`src/lib/drugs`](src/lib/drugs) holds more than 80 active ingredients, 36 Indonesian brands, and rules for pairs, food and drink, allergies, age and conditions. It runs on the device and gives the same answer every time.
+
+- **Every rule names its source**, and the page links to it (NHS, MHRA, BPOM and others). Rules without a link are plain logic, such as the same ingredient twice.
+- **The schedule counts.** Ciprofloxacin and an antacid are a warning at the same hour, and a calm note when the plan already keeps them apart.
+- **Unknown is said out loud.** A medicine outside the list is shown as unknown and never as safe.
+- **AI only adds.** On request, Gemini gives a second opinion in a box of its own. It can't soften or remove what a rule says.
+
+The list is not complete and no pharmacist has reviewed it. It is a reason to ask one.
+
 ## Privacy
 
-Everything is stored in the browser of the device. The Content-Security-Policy of this phase lets the page talk to its own site and to nobody else. Clearing the data of the browser also clears the notes.
+Everything is stored in the browser of the device. Two things leave it, and only after a press of a button: the photo of a label, and the names of medicines when somebody asks the AI. Both go through this site to Google Gemini. The site neither stores nor logs them, and Google handles them under the terms of the API key. The Content-Security-Policy lets the page itself talk to its own site and to nobody else. Clearing the data of the browser also clears the notes.
+
+Both endpoints accept requests from this site only, look at the first bytes of a file instead of its name, and limit how often one visitor and all visitors together may ask.
 
 The schema in [`supabase/migrations`](supabase/migrations) is there for the optional sync of phase 4, and nothing uses it yet. Its rows are readable for whoever runs the database, unlike in Deceng Brankas, and only for their owner through the API.
 
@@ -47,7 +76,14 @@ npm run dev
 npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-No environment variables are needed. The tests cover the schedule, the stock, the sample family at every hour of a day, the store on an in-memory IndexedDB, and the migrations with their policies on PostgreSQL in WebAssembly. [GitHub Actions](.github/workflows/ci.yml) runs the same steps on every push.
+The app runs without environment variables. These switch on the AI, and both stay on the server:
+
+| Variable | Meaning |
+| --- | --- |
+| `GEMINI_API_KEY` | Key from [Google AI Studio](https://aistudio.google.com/apikey) |
+| `GEMINI_MODEL` | Optional, `gemini-3.5-flash-lite` by default |
+
+The tests cover the interaction rules, the label parser, both AI endpoints with a mocked model, the schedule, the stock, the sample family at every hour of a day, the store on an in-memory IndexedDB, and the migrations with their policies on PostgreSQL in WebAssembly. [GitHub Actions](.github/workflows/ci.yml) runs the same steps on every push.
 
 ## Install it on a phone
 
@@ -56,7 +92,7 @@ No environment variables are needed. The tests cover the schedule, the stock, th
 
 ## Built with
 
-Next.js 15 (App Router), React 19, TypeScript in strict mode, Tailwind CSS 4, Radix UI in the shadcn/ui style, Framer Motion, Zustand, Zod, idb, Vitest with fake-indexeddb and PGlite.
+Next.js 15 (App Router), React 19, TypeScript in strict mode, Tailwind CSS 4, Radix UI in the shadcn/ui style, Vercel AI SDK with Gemini, Framer Motion, Zustand, Zod, idb, Vitest with fake-indexeddb and PGlite.
 
 ## Made by
 

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { SITE } from "@/lib/site";
 import { InstallButton } from "./install";
+import { Dock, HeaderNav } from "./nav";
 import { Runtime } from "./runtime";
 import { LansiaToggle, ThemeToggle } from "./toggles";
 
@@ -22,8 +23,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Logo className="size-7 shrink-0 lansia:max-[359px]:hidden" />
               <span className="max-[379px]:sr-only lansia:max-[639px]:sr-only">{SITE.name}</span>
             </Link>
+            <HeaderNav />
             <div className="ml-auto flex items-center gap-1.5">
-              <InstallButton className="hidden rounded-full md:inline-flex" />
+              <InstallButton className="hidden rounded-full lg:inline-flex lansia:hidden" />
               <LansiaToggle />
               <ThemeToggle />
             </div>
@@ -34,15 +36,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto grid max-w-[76rem] gap-x-12 gap-y-6 px-4 pt-7 pb-28 text-note text-muted sm:px-6 md:grid-cols-[1.4fr_1fr]">
             <div className="max-w-[62ch] space-y-2.5">
               <p>Deceng Obat membantu mengingat, bukan mengobati. Dosis dan aturan minum mengikuti etiket dari apotek. Bila ragu, tanyakan apoteker atau dokter. Dalam keadaan darurat, hubungi 119.</p>
-              <p>Catatan Anda tersimpan di browser perangkat ini dan tidak dikirim ke mana pun. Menghapus data browser juga menghapusnya.</p>
+              <p>Catatan Anda tersimpan di browser perangkat ini. Hanya dua hal yang keluar, dan hanya saat Anda menekan tombolnya: foto etiket yang dipindai, dan nama obat yang ditanyakan ke AI. Keduanya dibaca Google Gemini dan tidak kami simpan. Menghapus data browser juga menghapus catatan ini.</p>
             </div>
             <div className="space-y-2.5 md:text-right">
               <p>Dirancang dan dibuat oleh<br /><a className={link} href={SITE.author.url} target="_blank" rel="noreferrer">{SITE.author.name}</a></p>
               <p className="flex flex-wrap gap-x-5 gap-y-1 md:justify-end"><a className={link} href={SITE.author.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a className={link} href={SITE.repository} target="_blank" rel="noreferrer">Kode sumber</a></p>
-              <InstallButton className="md:hidden" />
+              <InstallButton className="lg:hidden lansia:inline-flex" />
             </div>
           </div>
         </footer>
+        <Dock />
       </div>
     </MotionConfig>
   );
