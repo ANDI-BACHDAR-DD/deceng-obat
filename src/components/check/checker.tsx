@@ -29,12 +29,14 @@ const GROUPS = [
 ] as const;
 const list = (names: readonly string[]): string => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} dan ${names.at(-1)!}`);
 
-function verdict(findings: readonly Finding[], count: number): string {
+function verdict(findings: readonly Finding[], count: number, unknown: number): string {
   if (count === 0) return "Belum ada obat untuk diperiksa.";
   const severe = findings.filter((finding) => finding.level === "SEVERE").length;
   const moderate = findings.filter((finding) => finding.level === "MODERATE").length;
   if (severe > 0) return `Ada ${severe} hal yang harus ditanyakan dulu${moderate > 0 ? `, dan ${moderate} yang perlu perhatian` : ""}.`;
   if (moderate > 0) return `Ada ${moderate} hal yang perlu perhatian.`;
+  // Silence about a medicine that nobody looked up must not read like good news.
+  if (unknown > 0) return unknown === count ? "Obat ini belum bisa kami periksa." : `${unknown} obat belum bisa kami periksa.`;
   return "Tidak ada bentrokan yang kami kenali.";
 }
 
@@ -71,13 +73,14 @@ function Board({ today }: { today: Today }) {
   const names = new Map(medicines.map((medicine) => [medicine.id, medicine.brand_name]));
   const changed = off.length > 0 || extra.length > 0;
   const chip = "flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-note font-semibold transition-colors lansia:min-h-12 lansia:border-2";
-  const calm = findings.every((finding) => finding.level === "SPACED");
+  const calm = unknown.length === 0 && findings.every((finding) => finding.level === "SPACED");
+  const known = medicines.filter((medicine) => !unknown.includes(medicine.id));
 
   return (
     <div className="mt-8 grid items-start gap-7 sm:mt-10 lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-10">
       <div className="min-w-0 lg:order-2">
         <h1 className="text-[2.125rem] leading-[1.05] font-bold tracking-[-0.045em] text-balance sm:text-[2.75rem]">Obat {member.name}, cocok atau bentrok?</h1>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2.5"><p role="status" className={cn("text-lg font-semibold", findings[0]?.level === "SEVERE" ? "text-coral-ink" : calm ? "text-mint-ink" : "text-amber-ink")}>{verdict(findings, medicines.length)}</p><Allergies names={member.allergies} /></div>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2.5"><p role="status" className={cn("text-lg font-semibold", findings[0]?.level === "SEVERE" ? "text-coral-ink" : calm ? "text-mint-ink" : "text-amber-ink")}>{verdict(findings, medicines.length, unknown.length)}</p><Allergies names={member.allergies} /></div>
       </div>
 
       <aside aria-label="Obat yang diperiksa" className="glass relative z-10 min-w-0 space-y-5 rounded-3xl p-5 sm:p-6 lg:sticky lg:top-20 lg:order-1 lg:row-span-2">
@@ -103,7 +106,7 @@ function Board({ today }: { today: Today }) {
           const group = findings.filter((finding) => finding.level === level);
           return group.length === 0 ? null : <section key={level}><h3 className="mb-3 text-lg font-semibold tracking-[-0.02em]">{title}</h3><div className="space-y-3">{group.map((finding) => <FindingCard key={finding.id} finding={finding} active={active === finding.id} onActive={setActive} />)}</div></section>;
         })}
-        {medicines.length > 0 && findings.length === 0 ? <p className="max-w-[62ch] text-body text-muted">Di antara {list(medicines.map((medicine) => medicine.brand_name))}, daftar aturan kami tidak menemukan yang bertabrakan. Daftar itu tidak lengkap, jadi tetap sebutkan semua obat {member.name} kepada apoteker.</p> : null}
+        {known.length > 0 && findings.length === 0 ? <p className="max-w-[62ch] text-body text-muted">{known.length === 1 ? `Untuk ${known[0]!.brand_name}` : `Di antara ${list(known.map((medicine) => medicine.brand_name))}`}, daftar aturan kami tidak menemukan yang bertabrakan. Daftar itu tidak lengkap, jadi tetap sebutkan semua obat {member.name} kepada apoteker.</p> : null}
         {unknown.length > 0 ? (
           <section className="flex gap-3.5 rounded-2xl border border-line-strong p-4 sm:p-5 lansia:border-2"><CircleHelp className="mt-0.5 size-6 shrink-0 text-muted" aria-hidden="true" /><div className="space-y-1"><h3 className="text-body font-bold">{list(unknown.map((id) => names.get(id) ?? ""))} belum ada di daftar aturan</h3><p className="text-body text-muted">Kami tidak bisa mengatakan apa pun tentang obat ini, baik cocok maupun bentrok. Tanyakan apoteker sebelum menggabungkannya.</p></div></section>
         ) : null}

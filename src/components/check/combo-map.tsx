@@ -44,7 +44,7 @@ export function ComboMap({ medicines, findings, active }: { medicines: readonly 
             <span className={cn("animate-settle -mt-8 grid shrink-0 place-items-center rounded-full border bg-raised", size, count > 5 && "-mt-6", medicine.look === null ? "border-dashed border-cyan-ink" : "border-line-strong", mark && (mark.level === "SEVERE" ? "border-2 border-solid border-coral" : "border-2 border-solid border-amber"))}>
               <PillArt look={medicine.look ?? { dosage_form: "TABLET", colour: "white", second_colour: null }} className="size-[72%]" />
             </span>
-            <span className="mt-1 w-24 text-center text-xs leading-tight font-semibold"><span className="box-decoration-clone rounded bg-raised px-1 py-0.5">{medicine.brand_name}</span></span>
+            <span className="mt-1 w-28 text-center text-xs leading-tight font-semibold"><span className="box-decoration-clone rounded bg-raised px-1 py-0.5">{medicine.brand_name}</span></span>
           </div>
         );
       })}
